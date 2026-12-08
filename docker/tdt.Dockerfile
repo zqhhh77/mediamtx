@@ -14,4 +14,4 @@ ENV MTX_WS=true
 EXPOSE 8554/tcp 8894/tcp 8888/tcp 8889/tcp 8189/udp
 
 ENTRYPOINT ["/tdt-media-stream"]
-CMD ["/mediamtx.yml"]
+CMD ["/tdt-streaming.yml"]

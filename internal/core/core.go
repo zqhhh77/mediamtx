@@ -51,11 +51,15 @@ var version []byte
 var started = time.Now()
 
 var defaultConfPaths = []string{
+	"tdt-streaming.yml",
 	"rtsp-simple-server.yml",
 	"mediamtx.yml",
 }
 
 var defaultConfPathsNotWin = []string{
+	"/usr/local/etc/tdt-streaming.yml",
+	"/usr/etc/tdt-streaming.yml",
+	"/etc/mediamtx/tdt-streaming.yml",
 	"/usr/local/etc/mediamtx.yml",
 	"/usr/etc/mediamtx.yml",
 	"/etc/mediamtx/mediamtx.yml",
@@ -252,7 +256,7 @@ func New(args []string) (*Core, bool) {
 		kong.ValueFormatter(func(value *kong.Value) string {
 			switch value.Name {
 			case "confpath":
-				return "path to a config file. The default is mediamtx.yml."
+				return "path to a config file. The default is tdt-streaming.yml."
 
 			default:
 				return kong.DefaultHelpValueFormatter(value)

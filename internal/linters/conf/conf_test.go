@@ -31,7 +31,7 @@ func checkBooleans(t *testing.T, keys []string, node ast.Node) {
 }
 
 func TestConf(t *testing.T) {
-	buf, err := os.ReadFile("../../../mediamtx.yml")
+	buf, err := os.ReadFile("../../../tdt-streaming.yml")
 	require.NoError(t, err)
 
 	file, err := parser.ParseBytes(buf, 0)

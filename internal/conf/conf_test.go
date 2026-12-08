@@ -1132,9 +1132,9 @@ func TestAlwaysAvailableFileErrorMagicBytes(t *testing.T) {
 
 func TestDefaultConfFile(t *testing.T) {
 	func() {
-		conf1, confPath1, err := Load("../../mediamtx.yml", nil, nil)
+		conf1, confPath1, err := Load("../../tdt-streaming.yml", nil, nil)
 		require.NoError(t, err)
-		require.Equal(t, "../../mediamtx.yml", confPath1)
+		require.Equal(t, "../../tdt-streaming.yml", confPath1)
 		conf1.Paths = make(map[string]*Path)
 		conf1.OptionalPaths = nil
 
@@ -1146,9 +1146,9 @@ func TestDefaultConfFile(t *testing.T) {
 	}()
 
 	func() {
-		conf1, confPath1, err := Load("../../mediamtx.yml", nil, nil)
+		conf1, confPath1, err := Load("../../tdt-streaming.yml", nil, nil)
 		require.NoError(t, err)
-		require.Equal(t, "../../mediamtx.yml", confPath1)
+		require.Equal(t, "../../tdt-streaming.yml", confPath1)
 
 		tmpf := createTempFile(t, []byte("paths:\n  all_others:"))
 

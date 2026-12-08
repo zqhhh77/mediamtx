@@ -12,6 +12,7 @@ import (
 	"github.com/bluenviron/gortsplib/v5/pkg/description"
 	"github.com/stretchr/testify/require"
 
+	"github.com/bluenviron/mediamtx/internal/conf"
 	"github.com/bluenviron/mediamtx/internal/test"
 )
 
@@ -256,6 +257,22 @@ func TestNewRejectsConflictingOneShotFlags(t *testing.T) {
 	require.Equal(t, false, ok)
 }
 
+func TestDefaultConfPath(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, name := range []string{"tdt-streaming.yml", "mediamtx.yml"} {
+		require.NoError(t, os.WriteFile(name, []byte("paths:\n  all_others:\n"), 0o644))
+	}
+
+	_, confPath, err := conf.Load("", currentDefaultConfPaths(), nil)
+	require.NoError(t, err)
+	require.Equal(t, "tdt-streaming.yml", confPath)
+
+	require.NoError(t, os.Remove("tdt-streaming.yml"))
+	_, confPath, err = conf.Load("", currentDefaultConfPaths(), nil)
+	require.NoError(t, err)
+	require.Equal(t, "mediamtx.yml", confPath)
+}
+
 func TestValidateConf(t *testing.T) {
 	savedDefaultConfPaths := defaultConfPaths
 	savedDefaultConfPathsNotWin := defaultConfPathsNotWin
@@ -267,7 +284,7 @@ func TestValidateConf(t *testing.T) {
 	writeTempConf := func(t *testing.T, content string) string {
 		t.Helper()
 
-		pa := filepath.Join(t.TempDir(), "mediamtx.yml")
+		pa := filepath.Join(t.TempDir(), "tdt-streaming.yml")
 		err := os.WriteFile(pa, []byte(content), 0o644)
 		require.NoError(t, err)
 		return pa

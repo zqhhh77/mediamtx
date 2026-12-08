@@ -30,7 +30,7 @@ jobs:
           mkdir -p binaries
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o binaries/tdt-media-stream-linux-amd64 .
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o binaries/tdt-media-stream-windows-amd64.exe .
-          cp mediamtx.yml binaries/
+          cp tdt-streaming.yml binaries/
           cp docs/websocket.md binaries/
           cp docs/websocket-integration.md binaries/
           cp docs/websocket-player.html binaries/

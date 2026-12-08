@@ -1,6 +1,6 @@
 services:
   tdt-media-stream:
-    image: ghcr.io/zqhhh77/tdt-media-stream:1.0.1
+    image: ghcr.io/zqhhh77/tdt-media-stream:1.0.2
     restart: unless-stopped
     ports:
       - "8554:8554"       # RTSP over TCP
@@ -12,4 +12,4 @@ services:
       MTX_WS: "true"
       MTX_RTSPTRANSPORTS: tcp
     volumes:
-      - ./mediamtx.yml:/mediamtx.yml:ro
+      - ./tdt-streaming.yml:/tdt-streaming.yml:ro

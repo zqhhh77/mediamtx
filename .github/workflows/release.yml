@@ -139,7 +139,7 @@ jobs:
           path: release/
       - name: Prepare release files and checksums
         run: |
-          cp mediamtx.yml docker-compose.yml LICENSE docs/websocket.md docs/websocket-integration.md docs/websocket-player.html release/
+          cp tdt-streaming.yml docker-compose.yml LICENSE docs/websocket.md docs/websocket-integration.md docs/websocket-player.html release/
           cd release
           sha256sum -- * > checksums.sha256
       - name: Publish version and assets

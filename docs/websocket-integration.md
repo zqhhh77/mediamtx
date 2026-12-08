@@ -6,7 +6,7 @@
 
 ## 1. 服务配置与 RTSP 推流
 
-在现有 `mediamtx.yml` 中合并以下配置，已有鉴权和路径配置按实际部署保留：
+在现有 `tdt-streaming.yml` 中合并以下配置，已有鉴权和路径配置按实际部署保留：
 
 ```yaml
 rtsp: true
