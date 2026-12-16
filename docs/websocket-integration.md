@@ -122,6 +122,12 @@ ws.onclose = () => console.log('连接结束，释放解码器和画面资源');
 
 WS 不校验 Origin，无需配置 `wsAllowOrigins`。HTTPS 页面使用 `wss://`；浏览器可能阻止 HTTPS 页面连接明文 `ws://`。
 
+#### camera_api 观看通知
+
+从 v1.0.4 起，在 `tdt-streaming.yml` 顶层设置 `cameraGRPCAddress: "camera-api:9090"`，将示例地址替换为流媒体容器可访问的 camera_api 内网地址和 `mediamtx.grpc_listen` 端口。留空关闭上报。该端口使用明文 gRPC，请仅允许流媒体服务器访问。启用后移除旧的 HTTP 关键帧脚本。
+
+读流开始或结束时，服务端通过 gRPC 上报路径及当前人数。有人观看时每 5 秒同步一次。WebRTC 和 WS 新连接还会触发预览关键帧请求。回放仅使用人数通知。前端直接使用返回的播放地址，退出时关闭播放器。最后一个播放器离开后，camera_api 保留 10 秒重连时间。
+
 ### 3.2 鉴权方式
 
 | 客户端 | 方式 | 示例 |

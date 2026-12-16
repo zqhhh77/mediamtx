@@ -359,6 +359,9 @@ hlsMuxerCloseAfter: 60s
 # 'Authorization: Bearer' header.
 hlsCDNSecret: ""
 
+# camera_api 观看人数上报地址，例如 camera-api:9090。留空关闭上报。
+cameraGRPCAddress: ""
+
 ###############################################
 # Global settings -> WebSocket encoded video output
 

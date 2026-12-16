@@ -158,8 +158,8 @@ components:
     PathReaderType:
       type: string
       enum:
-        - wsSession
         - hlsSession
+        - wsSession
         - rtmpConn
         - rtmpsConn
         - rtspConn
@@ -412,6 +412,8 @@ components:
           deprecated: true
           items:
             $ref: "#/components/schemas/RTSPAuthMethod"
+        cameraGRPCAddress:
+          type: string
         dumpPackets:
           type: boolean
         encryption:
@@ -740,11 +742,6 @@ components:
         udpWriteBufferSize:
           type: integer
           format: uint64
-        ws:
-          type: boolean
-          description: MiBeeNvr-compatible encoded video WebSocket output
-        wsAddress:
-          type: string
         webrtc:
           type: boolean
           description: WebRTC server
@@ -824,6 +821,11 @@ components:
           type: integer
           format: int64
         writeTimeout:
+          type: string
+        ws:
+          type: boolean
+          description: WebSocket encoded video server
+        wsAddress:
           type: string
 
     HLSMuxer:

@@ -366,8 +366,7 @@ func (s *session) onPlay(_ *gortsplib.ServerHandlerOnPlayCtx) (*base.Response, e
 		s.onUnreadHook = hooks.OnRead(hooks.OnReadParams{
 			Logger:          s,
 			ExternalCmdPool: s.externalCmdPool,
-			Conf:            s.path.SafeConf(),
-			ExternalCmdEnv:  s.path.ExternalCmdEnv(),
+			Path:            s.path,
 			Reader:          *s.APIReaderDescribe(),
 			Query:           s.rsession.Query(),
 		})

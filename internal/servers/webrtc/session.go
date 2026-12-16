@@ -650,8 +650,7 @@ func (s *session) runRead(errGroupCtx context.Context, errGroup *errgroup.Group,
 	onUnreadHook := hooks.OnRead(hooks.OnReadParams{
 		Logger:          s,
 		ExternalCmdPool: s.externalCmdPool,
-		Conf:            res.Path.SafeConf(),
-		ExternalCmdEnv:  res.Path.ExternalCmdEnv(),
+		Path:            res.Path,
 		Reader:          *s.APIReaderDescribe(),
 		Query:           s.query,
 	})

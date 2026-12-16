@@ -147,6 +147,7 @@ type path struct {
 	onUnavailableHook              func()
 	onOfflineHook                  func()
 	readers                        map[defs.Reader]struct{}
+	reports                        *readerReports
 	describeRequestsOnHold         []defs.PathDescribeReq
 	readerAddRequestsOnHold        []defs.PathAddReaderReq
 	onDemandStaticSourceState      pathOnDemandState

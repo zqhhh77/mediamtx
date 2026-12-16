@@ -404,6 +404,8 @@ type Conf struct {
 	HLSMuxerCloseAfter Duration   `json:"hlsMuxerCloseAfter"`
 	HLSCDNSecret       string     `json:"hlsCDNSecret"`
 
+	CameraGRPCAddress string `json:"cameraGRPCAddress"`
+
 	// WebSocket encoded video server
 	WS        bool   `json:"ws"`
 	WSAddress string `json:"wsAddress"`

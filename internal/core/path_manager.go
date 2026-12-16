@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/google/uuid"
+	"google.golang.org/grpc"
 
 	"github.com/bluenviron/mediamtx/internal/auth"
 	"github.com/bluenviron/mediamtx/internal/conf"
@@ -84,6 +85,7 @@ type pathManagerParent interface {
 }
 
 type pathManager struct {
+	cameraConn         *grpc.ClientConn
 	logLevel           conf.LogLevel
 	rtspAddress        string
 	dumpPackets        bool
@@ -172,6 +174,9 @@ func (pm *pathManager) close() {
 
 	pm.ctxCancel()
 	pm.wg.Wait()
+	if pm.cameraConn != nil {
+		_ = pm.cameraConn.Close()
+	}
 }
 
 // Log implements logger.Writer.
@@ -536,6 +541,9 @@ func (pm *pathManager) createPath(
 		parent:             pm,
 	}
 	pa.initialize()
+	if pm.cameraConn != nil {
+		pa.startReaderReports(pm.cameraConn)
+	}
 	pm.paths[name] = pa
 }
 

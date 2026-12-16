@@ -238,7 +238,7 @@ func (s *session) run(conn *websocket.Conn, r *http.Request, res *defs.PathAddRe
 	res.Stream.AddReader(reader)
 	onUnread := hooks.OnRead(hooks.OnReadParams{
 		Logger: s, ExternalCmdPool: s.server.ExternalCmdPool,
-		Conf: res.Path.SafeConf(), ExternalCmdEnv: res.Path.ExternalCmdEnv(),
+		Path:   res.Path,
 		Reader: *s.APIReaderDescribe(), Query: r.URL.RawQuery,
 	})
 	defer onUnread()

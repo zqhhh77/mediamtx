@@ -738,7 +738,12 @@ func (p *Core) createResources(initial bool) error {
 	}
 
 	if p.pathManager == nil {
+		conn, err := cameraConnection(p.conf.CameraGRPCAddress)
+		if err != nil {
+			return err
+		}
 		p.pathManager = &pathManager{
+			cameraConn:         conn,
 			logLevel:           p.conf.LogLevel,
 			dumpPackets:        p.conf.DumpPackets,
 			rtspAddress:        p.conf.RTSPAddress,
@@ -1196,6 +1201,7 @@ func (p *Core) closeResources(newConf *conf.Conf) error {
 	}
 
 	closePathManager := newConf == nil ||
+		newConf.CameraGRPCAddress != p.conf.CameraGRPCAddress ||
 		newConf.LogLevel != p.conf.LogLevel ||
 		newConf.DumpPackets != p.conf.DumpPackets ||
 		newConf.RTSPAddress != p.conf.RTSPAddress ||

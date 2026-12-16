@@ -463,7 +463,7 @@ func TestPathRunOnRead(t *testing.T) {
 						"  ~te(st):\n"+
 						"    runOnRead: sh -c 'echo \"$MTX_PATH $MTX_QUERY $MTX_READER_TYPE $MTX_READER_ID $RTSP_PORT $G1\" > %s'\n"+
 						"    runOnUnread: sh -c 'echo \"$MTX_PATH $MTX_QUERY $MTX_READER_TYPE $MTX_READER_ID $RTSP_PORT $G1\" > %s'\n",
-					onRead, onUnread))
+					filepath.ToSlash(onRead), filepath.ToSlash(onUnread)))
 				require.Equal(t, true, ok)
 				defer p.Close()
 

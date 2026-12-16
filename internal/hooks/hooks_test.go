@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/bluenviron/mediamtx/internal/conf"
+	"github.com/bluenviron/mediamtx/internal/defs"
 	"github.com/bluenviron/mediamtx/internal/externalcmd"
 	"github.com/bluenviron/mediamtx/internal/hooks"
 	"github.com/bluenviron/mediamtx/internal/logger"
@@ -26,6 +27,15 @@ func countWithPrefix(logged map[string]int, prefix string) int {
 	}
 	return n
 }
+
+type readPath struct {
+	defs.Path
+	conf *conf.Path
+}
+
+func (p readPath) SafeConf() *conf.Path { return p.conf }
+
+func (readPath) ExternalCmdEnv() externalcmd.Environment { return externalcmd.Environment{} }
 
 func TestHookCommandExited(t *testing.T) {
 	cmdstr := filepath.Join(t.TempDir(), "nonexistent")
@@ -63,8 +73,7 @@ func TestHookCommandExited(t *testing.T) {
 	hooks.OnRead(hooks.OnReadParams{
 		Logger:          l,
 		ExternalCmdPool: p,
-		Conf:            pathConf,
-		ExternalCmdEnv:  externalcmd.Environment{},
+		Path:            readPath{conf: pathConf},
 	})()
 	hooks.OnDemand(hooks.OnDemandParams{
 		Logger:          l,

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package camera.media.v1;
+option go_package = "camera_server/internal/mediapb";
+
+service MediaEvents {
+  rpc ReportReaders(ReaderState) returns (ReportResult);
+}
+
+message ReaderState {
+  string path = 1;
+  uint32 readers = 2;
+  bool request_key_frame = 3;
+}
+
+message ReportResult {}
