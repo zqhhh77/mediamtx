@@ -5,7 +5,13 @@ import (
 	"testing/synctest"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/bluenviron/mediamtx/internal/logger"
 )
+
+type nilLogger struct{}
+
+func (nilLogger) Log(logger.Level, string, ...any) {}
 
 func TestReaderDropsNewFrameOnQueueFull(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {

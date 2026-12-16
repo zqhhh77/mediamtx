@@ -6,12 +6,12 @@ import (
 	"net"
 	"os"
 
-	"github.com/bluenviron/gortsplib/v5/pkg/readbuffer"
-	"github.com/bluenviron/gortsplib/v5/pkg/writebuffer"
+	"github.com/bluenviron/gortsplib/v5/pkg/udpbufsize"
 	"github.com/quic-go/quic-go"
 
 	"github.com/bluenviron/mediamtx/internal/logger"
 	"github.com/bluenviron/mediamtx/internal/protocols/moq/version"
+	"github.com/bluenviron/mediamtx/internal/protocols/quicp"
 )
 
 type nativeListenerParent interface {
@@ -25,6 +25,7 @@ type nativeListener struct {
 	getCertificate     func(*tls.ClientHelloInfo) (*tls.Certificate, error)
 	udpReadBufferSize  uint
 	udpWriteBufferSize uint
+	udpMaxPayloadSize  int
 	parent             nativeListenerParent
 
 	ctx          context.Context
@@ -50,7 +51,7 @@ func (s *nativeListener) initialize() error {
 	s.netListener = ln
 
 	if s.udpReadBufferSize != 0 {
-		err = readbuffer.SetReadBuffer(s.netListener.(*net.UDPConn), int(s.udpReadBufferSize))
+		err = udpbufsize.SetReadSize(s.netListener.(*net.UDPConn), int(s.udpReadBufferSize))
 		if err != nil {
 			s.netListener.Close()
 			ctxCancel()
@@ -59,7 +60,7 @@ func (s *nativeListener) initialize() error {
 	}
 
 	if s.udpWriteBufferSize != 0 {
-		err = writebuffer.SetWriteBuffer(s.netListener.(*net.UDPConn), int(s.udpWriteBufferSize))
+		err = udpbufsize.SetWriteSize(s.netListener.(*net.UDPConn), int(s.udpWriteBufferSize))
 		if err != nil {
 			s.netListener.Close()
 			ctxCancel()
@@ -73,7 +74,8 @@ func (s *nativeListener) initialize() error {
 	}
 
 	listener, err := quic.Listen(s.netListener, tlsConfig, &quic.Config{
-		EnableDatagrams: true,
+		EnableDatagrams:   true,
+		InitialPacketSize: quicp.InitialPacketSize(s.udpMaxPayloadSize),
 	})
 	if err != nil {
 		s.netListener.Close()

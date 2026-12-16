@@ -17,8 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bluenviron/gortsplib/v5/pkg/readbuffer"
-	"github.com/bluenviron/gortsplib/v5/pkg/writebuffer"
+	"github.com/bluenviron/gortsplib/v5/pkg/udpbufsize"
 	"github.com/google/uuid"
 	"github.com/pion/ice/v4"
 	"github.com/pion/logging"
@@ -204,6 +203,7 @@ type Server struct {
 	LocalUDPAddress              string
 	LocalTCPAddress              string
 	SupportsIPv6                 bool
+	UDPMaxPayloadSize            int
 	IPsFromInterfaces            bool
 	IPsFromInterfacesList        []string
 	IPsFromInterfacesExcludeList []string
@@ -293,7 +293,7 @@ func (s *Server) Initialize() error {
 		}
 
 		if s.UDPReadBufferSize != 0 {
-			err = readbuffer.SetReadBuffer(s.udpMuxLn.(*net.UDPConn), int(s.UDPReadBufferSize))
+			err = udpbufsize.SetReadSize(s.udpMuxLn.(*net.UDPConn), int(s.UDPReadBufferSize))
 			if err != nil {
 				s.udpMuxLn.Close()
 				s.httpServer.close()
@@ -303,7 +303,7 @@ func (s *Server) Initialize() error {
 		}
 
 		if s.UDPWriteBufferSize != 0 {
-			err = writebuffer.SetWriteBuffer(s.udpMuxLn.(*net.UDPConn), int(s.UDPWriteBufferSize))
+			err = udpbufsize.SetWriteSize(s.udpMuxLn.(*net.UDPConn), int(s.UDPWriteBufferSize))
 			if err != nil {
 				s.udpMuxLn.Close()
 				s.httpServer.close()
@@ -402,6 +402,7 @@ outer:
 				iceUDPMux:                    s.iceUDPMux,
 				iceTCPMux:                    s.iceTCPMux,
 				supportsIPv6:                 s.SupportsIPv6,
+				udpMaxPayloadSize:            s.UDPMaxPayloadSize,
 				stunGatherTimeout:            s.STUNGatherTimeout,
 				handshakeTimeout:             s.HandshakeTimeout,
 				trackGatherTimeout:           s.TrackGatherTimeout,

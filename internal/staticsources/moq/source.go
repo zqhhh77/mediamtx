@@ -2,10 +2,12 @@
 package moq
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/url"
 	"sync"
+	"time"
 
 	"github.com/bluenviron/gortsplib/v5/pkg/description"
 
@@ -23,13 +25,14 @@ import (
 type parent interface {
 	logger.Writer
 	SetReady(req defs.PathSourceStaticSetReadyReq) defs.PathSourceStaticSetReadyRes
-	SetNotReady(req defs.PathSourceStaticSetNotReadyReq)
 }
 
 // Source is a MoQ static source.
 type Source struct {
-	ReadTimeout conf.Duration
-	Parent      parent
+	ReadTimeout       conf.Duration
+	WriteTimeout      conf.Duration
+	UDPMaxPayloadSize int
+	Parent            parent
 
 	mutex        sync.RWMutex
 	client       *protomoq.Client
@@ -42,7 +45,7 @@ func (s *Source) Log(level logger.Level, format string, args ...any) {
 	s.Parent.Log(level, "[MoQ source] "+format, args...)
 }
 
-func (s *Source) addInboundBytes(objects []subgroup.Object) {
+func (s *Source) addInboundBytes(objects subgroup.Objects) {
 	n := 0
 	for _, obj := range objects {
 		n += len(obj.Payload)
@@ -85,15 +88,23 @@ func (s *Source) Run(params defs.StaticSourceRunParams) error {
 	}
 
 	client := &protomoq.Client{
-		URL:       u,
-		Transport: params.Conf.MoQTransport,
-		TLSConfig: ptls.MakeConfig(params.Conf.SourceFingerprint),
-		Log:       s,
+		URL:               u,
+		Transport:         params.Conf.MoQTransport,
+		TLSConfig:         ptls.MakeConfig(params.Conf.SourceFingerprint),
+		ReadTimeout:       time.Duration(s.ReadTimeout),
+		WriteTimeout:      time.Duration(s.WriteTimeout),
+		Log:               s,
+		UDPMaxPayloadSize: s.UDPMaxPayloadSize,
 	}
 	if err = client.Initialize(params.Context); err != nil {
 		return err
 	}
-	defer client.Close() //nolint:errcheck
+	defer client.Close()
+
+	clientErr := make(chan error, 1)
+	go func() {
+		clientErr <- client.Wait()
+	}()
 
 	s.mutex.Lock()
 	s.client = client
@@ -108,36 +119,38 @@ func (s *Source) Run(params defs.StaticSourceRunParams) error {
 		s.mutex.Unlock()
 	}()
 
-	catalogSg := make(chan *subgroup.SubGroup, 1)
-	err = client.Subscribe(params.Context, "catalog", func(sg *subgroup.SubGroup) error {
-		s.addInboundBytes(sg.Objects)
+	catalogObjs := make(chan subgroup.Objects, 1)
+	err = client.Subscribe(
+		params.Context, "catalog",
+		func(ctx context.Context, _ subgroup.Header, objs subgroup.Objects) error {
+			s.addInboundBytes(objs)
 
-		select {
-		case catalogSg <- sg:
-			return nil
-		case <-params.Context.Done():
-			return params.Context.Err()
-		}
-	})
+			select {
+			case catalogObjs <- objs:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		})
 	if err != nil {
 		return err
 	}
 
-	var sg *subgroup.SubGroup
+	var objs subgroup.Objects
 	select {
-	case sg = <-catalogSg:
-	case err = <-client.Errors():
+	case objs = <-catalogObjs:
+	case err = <-clientErr:
 		return err
 	case <-params.Context.Done():
 		return nil
 	}
 
-	if len(sg.Objects) == 0 {
+	if len(objs) == 0 {
 		return fmt.Errorf("received empty catalog")
 	}
 
 	var cat catalog.Catalog
-	err = json.Unmarshal(sg.Objects[0].Payload, &cat)
+	err = json.Unmarshal(objs[0].Payload, &cat)
 	if err != nil {
 		return fmt.Errorf("failed to parse catalog JSON: %w", err)
 	}
@@ -156,8 +169,6 @@ func (s *Source) Run(params defs.StaticSourceRunParams) error {
 	if res.Err != nil {
 		return res.Err
 	}
-	defer s.Parent.SetNotReady(defs.PathSourceStaticSetNotReadyReq{})
-
 	subStream = res.SubStream
 
 	orchestrator := &reorderer.Orchestrator{Parent: s}
@@ -178,13 +189,16 @@ func (s *Source) Run(params defs.StaticSourceRunParams) error {
 		}
 	}
 
-	select {
-	case err = <-client.Errors():
-		return err
-	case <-params.ReloadConf:
-		return nil
-	case <-params.Context.Done():
-		return nil
+	for {
+		select {
+		case err = <-clientErr:
+			return err
+
+		case <-params.ReloadConf:
+
+		case <-params.Context.Done():
+			return nil
+		}
 	}
 }
 

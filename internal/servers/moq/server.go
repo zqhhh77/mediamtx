@@ -93,6 +93,7 @@ type Server struct {
 	AllowOrigins       []string
 	UDPReadBufferSize  uint
 	UDPWriteBufferSize uint
+	UDPMaxPayloadSize  int
 	TrustedProxies     conf.IPNetworks
 	ReadTimeout        conf.Duration
 	WriteTimeout       conf.Duration
@@ -151,6 +152,7 @@ func (s *Server) Initialize() error {
 		trustedProxies:     s.TrustedProxies,
 		udpReadBufferSize:  s.UDPReadBufferSize,
 		udpWriteBufferSize: s.UDPWriteBufferSize,
+		udpMaxPayloadSize:  s.UDPMaxPayloadSize,
 		readTimeout:        s.ReadTimeout,
 		writeTimeout:       s.WriteTimeout,
 		pathManager:        s.PathManager,
@@ -168,6 +170,7 @@ func (s *Server) Initialize() error {
 		getCertificate:     s.loader.GetCertificate,
 		udpReadBufferSize:  s.UDPReadBufferSize,
 		udpWriteBufferSize: s.UDPWriteBufferSize,
+		udpMaxPayloadSize:  s.UDPMaxPayloadSize,
 		parent:             s,
 	}
 	err = s.nativeListener.initialize()
@@ -227,15 +230,17 @@ outer:
 
 		case req := <-s.chNewSession:
 			sx := &session{
-				version:     req.version,
-				quicConn:    req.quicConn,
-				wtSession:   req.wtSession,
-				wg:          &wg,
-				pathName:    req.pathName,
-				query:       req.query,
-				userAgent:   req.userAgent,
-				pathManager: s.PathManager,
-				parent:      s,
+				version:      req.version,
+				quicConn:     req.quicConn,
+				wtSession:    req.wtSession,
+				wg:           &wg,
+				pathName:     req.pathName,
+				query:        req.query,
+				userAgent:    req.userAgent,
+				readTimeout:  s.ReadTimeout,
+				writeTimeout: s.WriteTimeout,
+				pathManager:  s.PathManager,
+				parent:       s,
 			}
 			sx.initialize()
 			s.sessions[sx] = struct{}{}

@@ -43,7 +43,7 @@ func TestHTTPFailures(t *testing.T) {
 		t.Run(ca.name, func(t *testing.T) {
 			path := &testPath{}
 			desc := &description.Session{Medias: []*description.Media{{Type: description.MediaTypeVideo, Formats: []format.Format{&format.VP8{}}}}}
-			strm := &stream.Stream{OrigDesc: desc, WriteQueueSize: 4, RTPMaxPayloadSize: 1450, Parent: &test.ServerParent{}}
+			strm := &stream.Stream{OrigDesc: desc, WriteQueueSize: 4, UDPMaxPayloadSize: 1462, Parent: &test.ServerParent{}}
 			require.NoError(t, strm.Initialize())
 			defer strm.Close()
 			pm := &test.PathManager{AddReaderImpl: func(req defs.PathAddReaderReq) (*defs.PathAddReaderRes, error) {
@@ -81,7 +81,7 @@ func TestStartupTimeoutAndControlCleanup(t *testing.T) {
 	for _, invalidControl := range []bool{false, true} {
 		t.Run(map[bool]string{false: "timeout", true: "control"}[invalidControl], func(t *testing.T) {
 			path := &testPath{}
-			strm := &stream.Stream{OrigDesc: &description.Session{Medias: []*description.Media{test.UniqueMediaH264()}}, WriteQueueSize: 4, RTPMaxPayloadSize: 1450, Parent: &test.ServerParent{}}
+			strm := &stream.Stream{OrigDesc: &description.Session{Medias: []*description.Media{test.UniqueMediaH264()}}, WriteQueueSize: 4, UDPMaxPayloadSize: 1462, Parent: &test.ServerParent{}}
 			require.NoError(t, strm.Initialize())
 			defer strm.Close()
 			s := &Server{ctx: context.Background(), ReadTimeout: conf.Duration(100 * time.Millisecond), WriteTimeout: conf.Duration(time.Second), Parent: &test.ServerParent{},
